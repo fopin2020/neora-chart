@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Member, MemberInput } from '../types';
 import { wouldCreateCycle } from '../treeUtils';
+import { DateInput } from './DateInput';
 
 interface Props {
   mode: 'add' | 'edit';
@@ -136,13 +137,7 @@ export function MemberFormModal({ mode, initial, members, memberMap, onClose, on
               />
             </Field>
             <Field label="생년월일">
-              <input
-                type="date"
-                className="field-input"
-                value={birthDate}
-                onChange={(e) => setBirthDate(e.target.value)}
-                style={{ fontFamily: 'JetBrains Mono, monospace' }}
-              />
+              <DateInput value={birthDate} onChange={setBirthDate} />
             </Field>
           </div>
 

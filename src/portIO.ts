@@ -94,8 +94,41 @@ export function parseCSV(text: string): Member[] {
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
   const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
   if (lines.length === 0) return [];
-  const headers = parseCSVLine(lines[0]).map((h) => h.trim());
+  const rawHeaders = parseCSVLine(lines[0]).map((h) => h.trim());
   const rows = lines.slice(1).map(parseCSVLine);
+
+  // Map Korean/English header variants to canonical names
+  const headerMap: Record<string, string> = {
+    id: 'id',
+    name: 'name',
+    이름: 'name',
+    성명: 'name',
+    bpnumber: 'bpNumber',
+    bp번호: 'bpNumber',
+    bp: 'bpNumber',
+    phone: 'phone',
+    핸드폰: 'phone',
+    휴대폰: 'phone',
+    연락처: 'phone',
+    전화번호: 'phone',
+    birthdate: 'birthDate',
+    생년월일: 'birthDate',
+    생일: 'birthDate',
+    sponsorbpnumber: 'sponsorBpNumber',
+    후원인bp: 'sponsorBpNumber',
+    후원인bp번호: 'sponsorBpNumber',
+    sponsorname: 'sponsorName',
+    후원인: 'sponsorName',
+    후원인이름: 'sponsorName',
+    sponsorid: 'sponsorId',
+    active: 'active',
+    활성: 'active'
+  };
+
+  const headers = rawHeaders.map((h) => {
+    const key = h.toLowerCase().replace(/\s+/g, '');
+    return headerMap[key] ?? h;
+  });
 
   const idIdx = headers.indexOf('id');
   const nameIdx = headers.indexOf('name');
@@ -108,18 +141,19 @@ export function parseCSV(text: string): Member[] {
   const activeIdx = headers.indexOf('active');
 
   if (nameIdx === -1) {
-    throw new Error('CSV에 name 컬럼이 필요합니다.');
+    throw new Error('CSV에 이름(name) 컬럼이 필요합니다.');
   }
 
   // Pass 1: create members with original BP numbers retained
   const tmp: (Member & { _sponsorBp?: string; _sponsorName?: string })[] = [];
   for (const row of rows) {
+    const rawBirth = birthIdx >= 0 ? (row[birthIdx]?.trim() ?? '') : '';
     const m: Member & { _sponsorBp?: string; _sponsorName?: string } = {
       id: (idIdx >= 0 && row[idIdx]?.trim()) || generateId(),
       name: row[nameIdx]?.trim() ?? '',
       bpNumber: bpIdx >= 0 ? row[bpIdx]?.trim() ?? '' : '',
       phone: phoneIdx >= 0 ? row[phoneIdx]?.trim() ?? '' : '',
-      birthDate: birthIdx >= 0 ? row[birthIdx]?.trim() ?? '' : '',
+      birthDate: normalizeBirthDate(rawBirth),
       sponsorId: sponsorIdIdx >= 0 ? row[sponsorIdIdx]?.trim() || null : null,
       active: activeIdx >= 0 ? row[activeIdx]?.trim() !== '0' : true,
       createdAt: new Date().toISOString(),
@@ -160,6 +194,29 @@ function normalizeMember(raw: any): Member {
     active: raw.active === undefined ? true : !!raw.active,
     createdAt: raw.createdAt ?? new Date().toISOString()
   };
+}
+
+/**
+ * Excel often serializes dates as M/D/YYYY, MM/DD/YYYY, or YYYY.MM.DD.
+ * Normalize whatever we get into YYYY-MM-DD.
+ */
+function normalizeBirthDate(s: string): string {
+  if (!s) return '';
+  const trimmed = s.trim();
+  // Already ISO?
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  // YYYY.MM.DD or YYYY/MM/DD
+  let m = trimmed.match(/^(\d{4})[./-](\d{1,2})[./-](\d{1,2})$/);
+  if (m) {
+    return `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}`;
+  }
+  // M/D/YYYY (US-style, common Excel default)
+  m = trimmed.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) {
+    return `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+  }
+  // D-MMM-YY or similar — give up and return original
+  return trimmed;
 }
 
 // ============================================================
