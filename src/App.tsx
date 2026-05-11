@@ -111,9 +111,31 @@ export default function App() {
     setTopId(id);
   }, []);
 
-  const handleSetMain = useCallback((id: string) => {
-    setMainSecondaryId(id);
-  }, []);
+  // Double-click "focus" semantics:
+  //   - Top circle    → no-op (it's already Top)
+  //   - Current main  → no-op (already in focus position)
+  //   - 1차 OTHER     → become the new main 1차 (Top unchanged)
+  //   - Anyone deeper → their parent becomes the new Top, they become main 1차
+  //   - No sponsor    → become Top with no main
+  const handleFocus = useCallback(
+    (memberId: string) => {
+      const member = memberMap.get(memberId);
+      if (!member) return;
+      if (memberId === topId) return;
+      if (memberId === mainSecondaryId && member.sponsorId === topId) return;
+
+      if (member.sponsorId === topId) {
+        setMainSecondaryId(memberId);
+      } else if (member.sponsorId) {
+        setTopId(member.sponsorId);
+        setMainSecondaryId(memberId);
+      } else {
+        setTopId(memberId);
+        setMainSecondaryId(null);
+      }
+    },
+    [topId, mainSecondaryId, memberMap]
+  );
 
   const submitForm = useCallback(
     async (input: MemberInput, editingId?: string) => {
@@ -341,7 +363,7 @@ export default function App() {
               childMap={childMap}
               memberMap={memberMap}
               onSetTop={handleSetTop}
-              onSetMain={handleSetMain}
+              onFocus={handleFocus}
               onEdit={(m) => setForm({ mode: 'edit', member: m })}
               onDelete={handleDelete}
             />
@@ -374,7 +396,7 @@ export default function App() {
           <div className="px-5 py-3 border-t border-cream-200 text-[11px] text-moss-700/60 leading-relaxed">
             <div className="font-medium mb-1 text-moss-700/80">사용법</div>
             <div>· 작은 원에 마우스 올리면 이름·BP 미리보기</div>
-            <div>· 1차 회원 더블클릭 → 1차 메인 변경</div>
+            <div>· 더블클릭 → 그 회원이 포커스(1차 메인) 자리로</div>
             <div>· 우클릭 → 「여기서부터 보기」로 Top 이동</div>
             <div>· 작은 원 옆 ▶ 아래 단계로 진입</div>
             <div>· Top 위 ▲ 후원인으로 이동</div>

@@ -43,6 +43,14 @@ input, textarea, select {
   font-family: inherit;
 }
 
+/* Prevent text selection on the SVG chart when double-clicking nodes. */
+svg, svg text {
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
 /* Circle transitions for smooth hover-expand.
    Note: do NOT use CSS transform here — SVG transform-origin is unreliable. */
 .circle-shape {

@@ -9,7 +9,7 @@ interface Props {
   childMap: Map<string | null, Member[]>;
   memberMap: Map<string, Member>;
   onSetTop: (id: string) => void;
-  onSetMain: (id: string) => void;
+  onFocus: (id: string) => void;
   onEdit: (m: Member) => void;
   onDelete: (m: Member) => void;
 }
@@ -31,7 +31,7 @@ export function OrgChart({
   childMap,
   memberMap,
   onSetTop,
-  onSetMain,
+  onFocus,
   onEdit,
   onDelete
 }: Props) {
@@ -52,10 +52,10 @@ export function OrgChart({
   }
 
   const handleNodeDblClick = (node: NodePos) => {
-    // Double-click only changes focus (main 1차), and only valid for 1차 OTHER
-    if (node.isOtherFirst) {
-      onSetMain(node.member.id);
-    }
+    // Top itself stays where it is; everyone else gets focused (App decides
+    // whether that means changing Main only, or also changing Top).
+    if (node.size === 4) return;
+    onFocus(node.member.id);
   };
 
   const handleNodeContextMenu = (node: NodePos, e: React.MouseEvent) => {
