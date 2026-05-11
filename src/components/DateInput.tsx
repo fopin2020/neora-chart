@@ -103,17 +103,24 @@ export function DateInput({ value, onChange, className }: Props) {
     }
   };
 
-  // On blur, pad short month/day to 2 digits for nicer display
-  const onMonthBlur = () => {
-    if (month.length === 1) {
-      const padded = month.padStart(2, '0');
+  // On blur, pad short month/day to 2 digits for nicer display.
+  // We read from e.target.value (DOM) instead of state to avoid a stale-closure
+  // race: when typing the 2nd month digit triggers auto-advance to day, this
+  // blur handler fires synchronously BEFORE React commits the setMonth("12"),
+  // so the closure still sees month === "1" and would incorrectly pad to "01".
+  // The DOM, however, already reflects the user's actual input ("12").
+  const onMonthBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const v = e.target.value;
+    if (v.length === 1) {
+      const padded = v.padStart(2, '0');
       setMonth(padded);
       emit(year, padded, day);
     }
   };
-  const onDayBlur = () => {
-    if (day.length === 1) {
-      const padded = day.padStart(2, '0');
+  const onDayBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    const v = e.target.value;
+    if (v.length === 1) {
+      const padded = v.padStart(2, '0');
       setDay(padded);
       emit(year, month, padded);
     }
