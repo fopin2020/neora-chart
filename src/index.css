@@ -1,0 +1,180 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #fdfbf6;
+  --bg-soft: #f3ecda;
+  --ink: #243024;
+  --ink-soft: #5b6a5b;
+  --moss: #5e7857;
+  --moss-deep: #384c37;
+  --moss-light: #a3b89b;
+  --moss-pale: #e3ebdd;
+  --line: #cdc9b8;
+  --warn: #b86a3f;
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Pretendard', 'Noto Sans KR', sans-serif;
+  font-feature-settings: 'tnum';
+  letter-spacing: -0.005em;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+input, textarea, select {
+  font-family: inherit;
+}
+
+/* Circle transitions for smooth hover-expand.
+   Note: do NOT use CSS transform here — SVG transform-origin is unreliable. */
+.circle-shape {
+  transition: r 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+              stroke-width 120ms ease,
+              fill 120ms ease;
+}
+
+/* Triangle buttons use color change on hover, NOT transform scale,
+   to avoid SVG transform-origin bugs that fling the element to (0,0). */
+.triangle-button {
+  cursor: pointer;
+}
+.triangle-button polygon {
+  transition: fill 120ms ease;
+}
+.triangle-button:hover polygon {
+  fill: var(--moss);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--moss-light);
+  border-radius: 5px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--moss);
+}
+
+/* Modal animation */
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+.modal-card {
+  animation: modalIn 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.fade-in {
+  animation: fadeIn 150ms ease-out;
+}
+
+/* Form fields */
+.field-input {
+  width: 100%;
+  padding: 0.625rem 0.875rem;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 0.375rem;
+  color: var(--ink);
+  font-size: 0.95rem;
+  transition: border-color 120ms ease, box-shadow 120ms ease;
+}
+.field-input:focus {
+  outline: none;
+  border-color: var(--moss);
+  box-shadow: 0 0 0 3px rgba(94, 120, 87, 0.15);
+}
+.field-input:disabled {
+  background: var(--bg-soft);
+  color: var(--ink-soft);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.375rem;
+  font-weight: 500;
+  font-size: 0.9rem;
+  border: 1px solid transparent;
+  transition: all 120ms ease;
+  white-space: nowrap;
+}
+.btn-primary {
+  background: var(--moss-deep);
+  color: white;
+}
+.btn-primary:hover {
+  background: var(--moss);
+}
+.btn-primary:disabled {
+  background: var(--moss-light);
+  cursor: not-allowed;
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: var(--bg-soft);
+  border-color: var(--moss-light);
+}
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.btn-danger {
+  background: transparent;
+  color: var(--warn);
+  border-color: var(--line);
+}
+.btn-danger:hover {
+  background: rgba(184, 106, 63, 0.08);
+  border-color: var(--warn);
+}
+
+/* Decorative arc behind Top */
+.top-arc {
+  fill: none;
+  stroke: var(--moss-light);
+  stroke-width: 14;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
